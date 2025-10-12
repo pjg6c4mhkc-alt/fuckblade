@@ -43,6 +43,8 @@ jobs:
         npm run build
       env:
         GITHUB_REPOSITORY: ${{ github.repository }}
+        VITE_API_URL: ${{ secrets.VITE_API_URL || 'http://5.129.192.103' }}
+        VITE_ADMIN_KEY: ${{ secrets.VITE_ADMIN_KEY || 'admin123' }}
         
     - name: Setup Pages
       uses: actions/configure-pages@v4
