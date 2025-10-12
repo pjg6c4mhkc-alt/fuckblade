@@ -7,7 +7,11 @@ export default function ProductCard({ product, onAdd, isFavorite = false, onTogg
   const lastCloseAtRef = useRef(0)
   const [added, setAdded] = useState(false)
 
-  const imgUrl = image ? encodeURI(`${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`) : ''
+  const imgUrl = image ? (
+    image.startsWith('/uploaded/') 
+      ? `http://localhost:4000${image}` 
+      : encodeURI(`${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`)
+  ) : ''
 
   const handleCardClick = () => {
     // Prevent immediate reopen right after closing overlay (click-through)

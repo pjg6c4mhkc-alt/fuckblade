@@ -1,13 +1,53 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import multer from 'multer';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { seedIfEmpty, getProducts as dbGetProducts, createProduct, updateProduct, deleteProduct, replaceAllProducts, createOrder, getOrder, updateOrderStatus, getUserOrders } from './db.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 dotenv.config();
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(cors({ origin: process.env.ORIGIN || '*' }));
+
+// Настройка multer для загрузки файлов
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, path.join(__dirname, '../uploaded/'))
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9)
+    cb(null, uniqueSuffix + path.extname(file.originalname))
+  }
+})
+
+const upload = multer({ 
+  storage: storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+  fileFilter: function (req, file, cb) {
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true)
+    } else {
+      cb(new Error('Только изображения разрешены'), false)
+    }
+  }
+})
+
+// Создаем папку для загрузок если её нет
+import fs from 'fs';
+const uploadDir = path.join(__dirname, '../uploaded/');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+// Раздача статических файлов из папки uploaded
+app.use('/uploaded', express.static(path.join(__dirname, '../uploaded/')));
 
 
 const defaultProducts = [
@@ -418,6 +458,33 @@ app.post('/api/shipping/cdek/create-order', async (req, res) => {
     console.error('CDEK order creation error:', error);
     res.status(500).json({ 
       error: 'Ошибка создания заказа в CDEK', 
+      message: error.message 
+    });
+  }
+});
+
+// Эндпоинт для загрузки изображений
+app.post('/api/upload-image', upload.single('image'), (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ 
+        success: false, 
+        error: 'Файл не был загружен' 
+      });
+    }
+
+    const imagePath = `/uploaded/${req.file.filename}`;
+    res.json({ 
+      success: true, 
+      imagePath: imagePath,
+      filename: req.file.filename,
+      originalName: req.file.originalname,
+      message: 'Изображение успешно загружено' 
+    });
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      error: 'Ошибка загрузки изображения',
       message: error.message 
     });
   }
