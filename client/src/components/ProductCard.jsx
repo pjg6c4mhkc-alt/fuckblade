@@ -9,7 +9,7 @@ export default function ProductCard({ product, onAdd, isFavorite = false, onTogg
 
   const imgUrl = image ? (
     image.startsWith('/uploaded/') 
-      ? `http://localhost:4000${image}` 
+      ? `${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${image}` 
       : encodeURI(`${import.meta.env.BASE_URL}${image.replace(/^\//, '')}`)
   ) : ''
 

@@ -71,7 +71,7 @@ export default function AdminPanel() {
       const formData = new FormData()
       formData.append('image', file)
 
-      const response = await fetch('http://localhost:4000/api/upload-image', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:4000'}/api/upload-image`, {
         method: 'POST',
         body: formData
       })
@@ -327,7 +327,7 @@ export default function AdminPanel() {
                             <img 
                               src={p._imagePreview || (
                                 p.image?.startsWith('/uploaded/') 
-                                  ? `http://localhost:4000${p.image}` 
+                                  ? `${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${p.image}` 
                                   : encodeURI(`${import.meta.env.BASE_URL}${(p.image || '').replace(/^\//, '')}`)
                               )} 
                               alt={p.title}
@@ -461,7 +461,7 @@ export default function AdminPanel() {
               {items.map(p => {
                 const img = p.image ? (
                   p.image.startsWith('/uploaded/') 
-                    ? `http://localhost:4000${p.image}` 
+                    ? `${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${p.image}` 
                     : encodeURI(`${import.meta.env.BASE_URL}${p.image.replace(/^\//, '')}`)
                 ) : ''
                 return (

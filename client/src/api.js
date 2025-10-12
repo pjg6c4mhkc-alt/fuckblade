@@ -1,4 +1,4 @@
-const API =  'http://localhost:4000' // при билде на Pages используем мок-данные
+const API = import.meta.env.VITE_API_URL || 'http://localhost:4000'
 
 // --- Mock Data (генерируем из изображений Davines) ---
 
